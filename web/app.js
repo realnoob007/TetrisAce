@@ -339,7 +339,7 @@ if (!solo() || location.hash === "#research") autoStart = false;
 boot();
 requestAnimationFrame(step);
 
-document.querySelector('a[href="#research"]').addEventListener("click",pause);
+document.querySelectorAll('a[href="paper.pdf"]').forEach(link => link.addEventListener("click",pause));
 fetch("comparisons.json").then(response => {
   if (!response.ok) throw new Error("Study summary unavailable");
   return response.json();

@@ -6,6 +6,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from urllib.parse import urljoin
 
 
 class StaticFiles(SimpleHTTPRequestHandler):
@@ -38,6 +39,11 @@ def exercise(url, channel):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.goto(url, wait_until="domcontentloaded", timeout=60000)
+        research = page.get_by_role("link", name="Research", exact=True)
+        expect(research).to_have_attribute("href", "paper.pdf")
+        paper = page.request.get(urljoin(page.url, "paper.pdf"))
+        if not paper.ok or not paper.body().startswith(b"%PDF-"):
+            raise RuntimeError("The Research link must serve the paper as a PDF.")
         expect(page.locator("#status")).to_have_text("AI running", timeout=90000)
         expect(page.locator("#plot .comparison")).to_have_count(3)
         page.select_option("#speed", "2")
