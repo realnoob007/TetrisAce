@@ -122,4 +122,10 @@ python tools/release.py
 | Evaluation | [Matched trials](tetris_ai/sprint_trials.py), [duel transfer](tetris_ai/sprint_transfer.py), [uncertainty estimates](tetris_ai/sprint_inference.py) |
 | Website | [Session](tetris_ai/browser_session.py), [worker](web/worker.js), [site builder](tools/build_demo.py) |
 
-See [release checks](docs/RELEASE.md), [attribution](NOTICE.md) and [citation metadata](CITATION.cff). Maintained by [realnoob007](https://github.com/realnoob007).
+## License
+
+The [MIT License](LICENSE) covers the original software, published model weights and experimental data. You can use, modify and redistribute them commercially. Include the copyright and permission notice with copies or substantial portions.
+
+The paper and demo recordings are outside this grant. See [scope and third-party notices](NOTICE.md) for details. If you use TetrisAce in research, please [cite the project](CITATION.cff).
+
+Maintained by [realnoob007](https://github.com/realnoob007) · [Release checks](docs/RELEASE.md)

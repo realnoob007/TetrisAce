@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "tetrisace"
 authors = [{name = "realnoob007"}]
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
 version = "0.1.0"
 description = "Tetris planning, learned evaluation and real-time control on a reproducible 40-line benchmark"
 readme = "README.md"

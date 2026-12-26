@@ -1,8 +1,19 @@
-# Research and attribution
+# TetrisAce licensing and attribution
 
-TetrisAce is an independent project maintained by [realnoob007](https://github.com/realnoob007). Tetris refers to the subject of study. No affiliation or endorsement is implied. A project-wide license has not been selected. The notices for dependencies apply to their respective components.
+Copyright (c) 2026 realnoob007
 
-The recurrent training implementation draws on [CleanRL PPO-LSTM](https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/ppo_atari_lstm.py). The simulator's rotation conventions draw on [rust-tetris](https://github.com/nktkt/rust-tetris). See the [bibliography](docs/benchmarks/40l/references.bib) for the research literature.
+## Scope
+
+The [MIT License](LICENSE) applies to TetrisAce's original software, including the website and build tools, and to the project's original model parameters and experimental data. This includes the checkpoints and profiles under `profiles/`, the fitted weights in `network.json` and `refits.json`, and the published benchmark tables and numerical results.
+
+The paper (PDF, manuscript source and figures) and the GIF and MP4 recordings in `assets/demos/` are excluded from this grant. Their respective rights holders retain their rights. Third-party software and artwork remain subject to their own terms. No trademark rights are granted. TetrisAce is an independent research project with no implied affiliation or endorsement.
+
+## Implementation references
+
+- The recurrent training implementation draws on [CleanRL PPO-LSTM](https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/ppo_atari_lstm.py). Copyright (c) 2019 CleanRL developers. [Upstream notices](https://github.com/vwxyzjn/cleanrl/blob/master/LICENSE).
+- The simulator's rotation conventions draw on [rust-tetris](https://github.com/nktkt/rust-tetris). Copyright (c) 2026 nktkt. [Upstream MIT License](https://github.com/nktkt/rust-tetris/blob/main/LICENSE).
+
+See the [bibliography](docs/benchmarks/40l/references.bib) for the research literature.
 
 ## Provenance
 

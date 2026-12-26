@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "Cite this software by version. For the experiments, use the authorship and title printed on the report."
 type: software
+license: MIT
 title: "TetrisAce"
 repository-code: "https://github.com/realnoob007/TetrisAce"
 authors:

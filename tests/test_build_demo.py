@@ -2,6 +2,7 @@
 
 import hashlib
 from io import BytesIO
+from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
@@ -9,12 +10,14 @@ import pytest
 from tools import build_demo
 
 
-def test_engine_only_contains_reviewed_sources_and_one_profile():
+def test_engine_only_contains_reviewed_sources_profile_and_notices():
     data = build_demo.engine_zip()
     assert build_demo.engine_zip() == data
     with ZipFile(BytesIO(data)) as archive:
-        assert len(archive.namelist()) == 7
+        assert len(archive.namelist()) == 9
         assert set(archive.namelist()) == {
+            "LICENSE",
+            "NOTICE.md",
             "profiles/classic/landing.json",
             "tetris_ai/__init__.py",
             "tetris_ai/arena.py",
@@ -25,6 +28,28 @@ def test_engine_only_contains_reviewed_sources_and_one_profile():
         }
         for name in archive.namelist():
             assert archive.read(name) == (build_demo.ROOT / name).read_bytes()
+
+
+def test_site_distributes_and_links_the_project_notices(tmp_path, monkeypatch):
+    root = build_demo.ROOT
+    for name in (
+        *build_demo.ENGINE,
+        "LICENSE",
+        "NOTICE.md",
+        *(Path("web") / name for name in build_demo.FRONTEND),
+        *(build_demo.STUDY / name for name in (*build_demo.PUBLIC.values(), "results.json")),
+    ):
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((root / name).read_bytes())
+    monkeypatch.setattr(build_demo, "ROOT", tmp_path.resolve())
+    monkeypatch.setattr(build_demo, "runtime", lambda cache: {})
+    build_demo.build()
+    site = tmp_path / "dist/site"
+    html = (site / "index.html").read_text(encoding="utf8")
+    for dest, src in (("license.txt", "LICENSE"), ("notices.txt", "NOTICE.md")):
+        assert f'href="{dest}"' in html
+        assert (site / dest).read_bytes() == (root / src).read_bytes()
 
 
 def test_download_cache_and_license_extraction(tmp_path, monkeypatch):

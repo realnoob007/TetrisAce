@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ("index.html", "app.js", "style.css", "worker.js")
 STUDY = Path("docs/benchmarks/40l")
 PUBLIC = {"paper.pdf": "40L-Study.pdf", "explorer.html": "explorer.html"}
+NOTICES = {"license.txt": "LICENSE", "notices.txt": "NOTICE.md"}
 ENGINE = (
     "profiles/classic/landing.json",
     "tetris_ai/__init__.py",
@@ -49,7 +50,7 @@ def engine_zip():
     """Fix member order, timestamps, permissions and encoding across build hosts."""
     data = BytesIO()
     with ZipFile(data, "w") as archive:
-        for name in ENGINE:
+        for name in (*ENGINE, *NOTICES.values()):
             info = ZipInfo(name)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
@@ -97,6 +98,7 @@ def _check_site(site):
     allowed = {
         *FRONTEND,
         *PUBLIC,
+        *NOTICES,
         "comparisons.json",
         "engine.zip",
         *(f"runtime/{n}" for n in SHA256),
@@ -117,6 +119,7 @@ def build():
     site = ROOT / "dist/site"
     _check_site(site)
     files = {name: _plain(ROOT / "web" / name).read_bytes() for name in FRONTEND}
+    files.update({dest: _plain(ROOT / src).read_bytes() for dest, src in NOTICES.items()})
     files.update({dest: _plain(ROOT / STUDY / src).read_bytes() for dest, src in PUBLIC.items()})
     pairs = json.loads(_plain(ROOT / STUDY / "results.json").read_bytes())["main"]["pairs"]
     files["comparisons.json"] = json.dumps(

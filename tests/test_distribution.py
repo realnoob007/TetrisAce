@@ -1,6 +1,7 @@
 """Source release checks that also run inside a tree extracted without Git."""
 
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -54,3 +55,13 @@ def test_distribution_includes_runtime_and_research_inputs():
         not name.startswith(("build/", "runs/", "dist/", "launchers/", "docs/40l/")) for name in files
     )
     assert all(not name.lower().endswith(".cmd") for name in files)
+
+
+def test_license_is_consistent_across_release_and_metadata():
+    files = collect()
+    metadata = tomllib.loads(files["pyproject.toml"].decode())["project"]
+    assert metadata["license"] == "MIT"
+    assert set(metadata["license-files"]) == {"LICENSE", "NOTICE.md"}
+    assert files["LICENSE"].startswith(b"MIT License")
+    assert b"license: MIT" in files["CITATION.cff"].splitlines()
+    assert b"[MIT License](LICENSE)" in files["README.md"]

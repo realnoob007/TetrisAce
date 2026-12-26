@@ -39,6 +39,7 @@ docs/benchmarks/40l/transfer.md
 docs/benchmarks/sprint.csv
 docs/benchmarks/sprint_stats.py
 docs/RELEASE.md
+LICENSE
 NOTICE.md
 profiles/classic/landing.json
 profiles/classic/stable.json

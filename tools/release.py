@@ -23,6 +23,7 @@ TOP_LEVEL = {
     ".gitattributes",
     ".gitignore",
     "CITATION.cff",
+    "LICENSE",
     "README.md",
     "NOTICE.md",
     "pyproject.toml",
