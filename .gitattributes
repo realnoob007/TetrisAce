@@ -1,0 +1,16 @@
+* text=auto
+*.py text eol=lf
+*.gif binary
+*.mp4 binary
+*.csv text eol=lf
+docs/benchmarks/40l/*.json text eol=lf
+docs/benchmarks/40l/*.md text eol=lf
+docs/benchmarks/40l/*.typ text eol=lf
+docs/benchmarks/40l/*.bib text eol=lf
+docs/benchmarks/40l/*.html text eol=lf
+*.pt binary
+*.pdf binary
+profiles/** -text
+profiles/classic/*.json whitespace=cr-at-eol
+*.js text eol=lf
+*.css text eol=lf

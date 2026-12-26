@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#10141c">
+  <meta name="description" content="Watch a TetrisAce 40-line sprint or play against the same Python planner in your browser.">
+  <title>TetrisAce · Play the planner</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath fill='%2369ead3' d='M0 0h30v9H0zM10 10h10v10H10z'/%3E%3Cpath fill='%236a91ff' d='M0 10h9v11h11v9H0z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sprint" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></symbol>
+    <symbol id="i-duel" viewBox="0 0 24 24"><path d="M7 6h10q4 0 5 11 0 5-6-1H8q-6 6-6 1Q3 6 7 6Z"/><path d="M8 9v4m-2-2h4m5 1h.2m2-2h.2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h8l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Zm9-2v6h6M9 12h7m-7 4h5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 6v12m8-12v12"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 6h3c6 0 8 12 14 12h3m-3-3 3 3-3 3M2 18h3c2 0 4-2 5-3m4-6c2-2 3-3 5-3h3m-3-3 3 3-3 3"/></symbol>
+  </svg>
+  <header id="top">
+    <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#65eed1" d="M0 0h10v10H0zm13 0h10v10H13zm13 0h10v10H26zM13 13h10v10H13z"/><path fill="#7296ff" d="M0 13h10v10H0zm0 13h10v10H0zm13 0h10v10H13z"/><path fill="#ff9d60" d="M26 26h10v10H26z"/></svg>TetrisAce</div>
+    <nav aria-label="Game mode">
+      <button id="sprint" aria-pressed="true"><svg><use href="#i-sprint"/></svg>40L sprint</button>
+      <button id="duel" aria-pressed="false"><svg><use href="#i-duel"/></svg>Play vs AI</button>
+    </nav>
+    <div class="links">
+      <a href="#research"><svg><use href="#i-book"/></svg>Research</a>
+      <a href="https://github.com/realnoob007/TetrisAce" target="_blank" rel="noopener"><svg><use href="#i-code"/></svg>GitHub</a>
+    </div>
+  </header>
+  <main>
+    <section id="stage" aria-label="Arena">
+      <div class="status" role="status" id="status">Loading engine</div>
+      <canvas id="game" width="720" height="650" aria-label="Live local board, active piece and next queue"></canvas>
+      <div id="toast" hidden></div>
+    </section>
+    <div class="touch" hidden id="touch" aria-label="Touch controls">
+      <button data-key="1" aria-label="Left">←</button><button data-key="4" aria-label="Soft drop">↓</button>
+      <button data-key="2" aria-label="Right">→</button><button data-key="16" aria-label="Rotate left">↶</button>
+      <button data-key="8" aria-label="Rotate right">↷</button><button data-key="128" aria-label="Half turn">180°</button>
+      <button data-key="64">Hold</button><button data-key="32">Drop</button>
+    </div>
+    <section class="console" aria-label="Run controls">
+      <div class="intro"><h1 id="title">40-line sprint</h1>
+        <p id="caption">Watch the AI plan three pieces ahead and race to clear 40 lines.</p>
+      </div>
+      <div class="metrics">
+        <div id="clock" aria-label="Simulation time"><span id="seconds">00:00</span><span id="ms">.000</span></div>
+        <div id="progress" role="progressbar" aria-label="Lines cleared" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><div></div></div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="settings">
+        <div class="row" id="option">
+          <label for="speed">Playback</label>
+          <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+          <label for="level" hidden>AI level</label>
+          <select id="level" hidden><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="expert">Expert</option></select>
+        </div>
+        <div class="row">
+          <label for="seed">Seed</label>
+          <div class="seedbox"><input id="seed" inputmode="numeric" value="620000" maxlength="10" pattern="[0-9]{1,10}" autocomplete="off" required>
+            <button id="shuffle" aria-label="New random seed" title="New random seed"><svg><use href="#i-shuffle"/></svg></button></div>
+        </div>
+      </div>
+      <div class="buttons">
+        <button id="action" disabled><svg><use href="#i-play"/></svg><span>Loading…</span></button>
+        <button id="reset" disabled aria-label="Restart with this seed" title="Restart with this seed"><svg><use href="#i-reset"/></svg></button>
+      </div>
+      <div class="note" id="hint">Starting Python and NumPy in your browser…</div>
+      <div class="keys" id="keys" hidden>
+        <div><kbd>←</kbd> <kbd>→</kbd> Move</div><div><kbd>Z</kbd> <kbd>X</kbd> Rotate</div>
+        <div><kbd>↓</kbd> Soft drop</div><div><kbd>Space</kbd> Hard drop</div>
+        <div><kbd>C</kbd> Hold</div><div><kbd>A</kbd> Half turn</div>
+      </div>
+    </section>
+  </main>
+  <section id="research">
+    <div class="about">
+      <h2>What makes a faster sprint?</h2>
+      <p>We replayed identical piece streams with different search depths, scoring models and input schedules. The study covers 5,597 solo trials and 128 two-player games.</p>
+      <div class="resources">
+        <a href="paper.pdf">Read the paper ↗</a>
+        <a href="explorer.html">Explore the trials ↗</a>
+      </div>
+    </div>
+    <div class="results">
+      <h3>Time saved over 40 lines</h3>
+      <p>Median difference in simulation seconds, with 95% intervals</p>
+      <div id="plot"></div>
+      <p>Overlapping movement and rotation saved time across all 100 streams. Dropping in the same tick saved more time but produced placement errors when inputs were lost.</p>
+    </div>
+  </section>
+  <section id="developers">
+    <div>
+      <h2>Run your own experiment</h2>
+      <p>The planner reads pixels, ranks landings and sends key presses. Try another seed above or run the Python simulator locally to change the policy.</p>
+      <div class="resources">
+        <a href="https://github.com/realnoob007/TetrisAce#host-your-own-copy">Deployment guide ↗</a>
+        <a href="#top">Back to the board ↑</a>
+      </div>
+    </div>
+    <pre><code>git clone https://github.com/realnoob007/TetrisAce.git
+cd TetrisAce
+python tools/build_demo.py
+python -m http.server 8000 --bind 127.0.0.1 --directory dist/site</code></pre>
+  </section>
+  <footer><div>realnoob007 <span>·</span> TetrisAce</div><div>Runs on this device <span>·</span> <a href="https://github.com/realnoob007/TetrisAce#browser-demo">How it works</a></div></footer>
+</body>
+</html>

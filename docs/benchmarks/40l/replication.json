@@ -1,0 +1,98 @@
+{
+  "protocol_sha256": "77c497c24f86026f11ee36342da1354867e5583475746f8d4129fde384c9f697",
+  "inputs": {
+    "landing.json": "c48b747f8f8675aafc71ac709361efd369b11f68fb4895aa2a36ccbe9988f615",
+    "network.json": "e52bdbfd1ae8724b93a93c93e7bb365509621bad0c92e28e923980c0c9ed7bb9",
+    "refits.json": "9d45ef65fda97ea89ed5128cd941ea3a12b8075b070c05c72e308a235d7b50fc"
+  },
+  "trials_sha256": "e4ec264b6b61fc1319785995e14534e3c1b67e86e83902df0b26a884daa7a771",
+  "streams": 200,
+  "trials": 1400,
+  "comparisons": {
+    "ols": {
+      "median_seconds": -0.053333,
+      "ci95": [
+        -0.14,
+        0.033333
+      ],
+      "faster": 112,
+      "tied": 1,
+      "slower": 87,
+      "p_sign": 0.08863025090616296,
+      "p_holm": 0.17726050181232592
+    },
+    "d3": {
+      "median_seconds": 0.016667,
+      "ci95": [
+        -0.06,
+        0.073333
+      ],
+      "faster": 98,
+      "tied": 0,
+      "slower": 102,
+      "p_sign": 0.8320703744377606,
+      "p_holm": 0.8320703744377606
+    }
+  },
+  "arms": {
+    "d3": {
+      "finish": 200,
+      "topout": 0,
+      "timeout": 0,
+      "median_capped_seconds": 19.333333,
+      "errors": 0
+    },
+    "ols": {
+      "finish": 200,
+      "topout": 0,
+      "timeout": 0,
+      "median_capped_seconds": 19.433333,
+      "errors": 0
+    },
+    "618000": {
+      "finish": 200,
+      "topout": 0,
+      "timeout": 0,
+      "median_capped_seconds": 19.4,
+      "errors": 0,
+      "vs_ols_seconds": -0.066667,
+      "vs_d3_seconds": -0.033333
+    },
+    "618001": {
+      "finish": 200,
+      "topout": 0,
+      "timeout": 0,
+      "median_capped_seconds": 19.3,
+      "errors": 0,
+      "vs_ols_seconds": -0.15,
+      "vs_d3_seconds": -0.033333
+    },
+    "618002": {
+      "finish": 200,
+      "topout": 0,
+      "timeout": 0,
+      "median_capped_seconds": 19.366667,
+      "errors": 0,
+      "vs_ols_seconds": -0.016667,
+      "vs_d3_seconds": -0.016667
+    },
+    "618003": {
+      "finish": 200,
+      "topout": 0,
+      "timeout": 0,
+      "median_capped_seconds": 19.333333,
+      "errors": 0,
+      "vs_ols_seconds": -0.2,
+      "vs_d3_seconds": 0.0
+    },
+    "618004": {
+      "finish": 200,
+      "topout": 0,
+      "timeout": 0,
+      "median_capped_seconds": 19.433333,
+      "errors": 0,
+      "vs_ols_seconds": -0.066667,
+      "vs_d3_seconds": 0.033333
+    }
+  }
+}

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Cite this software by version. For the experiments, use the authorship and title printed on the report."
+type: software
+title: "TetrisAce"
+repository-code: "https://github.com/realnoob007/TetrisAce"
+authors:
+  - name: "realnoob007"
+    website: "https://github.com/realnoob007"
+version: "0.1.0"
+keywords:
+  - "Tetris"
+  - "beam search"
+  - "supervised learning"
+  - "input scheduling"

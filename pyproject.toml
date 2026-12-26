@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tetrisace"
+authors = [{name = "realnoob007"}]
+version = "0.1.0"
+description = "Tetris planning, learned evaluation and real-time control on a reproducible 40-line benchmark"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3", "torch>=2.7,<3", "Pillow>=10"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+dev = ["pytest>=8", "ruff==0.17.7"]
+
+[tool.setuptools]
+packages = ["tetris_ai"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 104
+extend-exclude = ["runs", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

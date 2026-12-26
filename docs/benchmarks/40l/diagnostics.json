@@ -1,0 +1,204 @@
+{
+  "validation": {
+    "seeds": 24,
+    "raw_tolerance": 1e-08,
+    "positions": 2471,
+    "candidates": 57186,
+    "feature_groups": 43189,
+    "conflict_groups": 8387,
+    "conflict_candidates": 21091,
+    "conflict_positions": 2292,
+    "best_conflict_positions": 282
+  },
+  "example": {
+    "seed": 619000,
+    "decision": 1,
+    "pieces": [
+      "T",
+      "J",
+      "Z"
+    ],
+    "features": [
+      0,
+      0,
+      -4,
+      -4,
+      -2,
+      3
+    ],
+    "optimal_count": 1,
+    "best": {
+      "left_column": 4,
+      "rotation": 0,
+      "board": [
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "....#.....",
+        "...###...."
+      ],
+      "teacher_raw": -59.29608046,
+      "teacher_calibrated": -21.26207541,
+      "network": -25.8462141,
+      "ols": -19.15376326
+    },
+    "alternative": {
+      "left_column": 2,
+      "rotation": 0,
+      "board": [
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..#.......",
+        ".###......"
+      ],
+      "teacher_raw": -62.59456501,
+      "teacher_calibrated": -22.70146491,
+      "network": -25.8462141,
+      "ols": -19.15376326
+    }
+  },
+  "controls": {
+    "main": {
+      "pairs": 100,
+      "both_finished": 100,
+      "same_path": 100,
+      "same_counts": 100,
+      "combined_ticks": 5351,
+      "saved_ticks": 5351,
+      "exact_tick_identity": 100
+    },
+    "holdout": {
+      "pairs": 100,
+      "both_finished": 100,
+      "same_path": 100,
+      "same_counts": 100,
+      "combined_ticks": 5441,
+      "saved_ticks": 5441,
+      "exact_tick_identity": 100
+    },
+    "p1-parallel": {
+      "pairs": 100,
+      "both_finished": 100,
+      "same_path": 100,
+      "same_counts": 100,
+      "combined_ticks": 5306,
+      "saved_ticks": -1113
+    },
+    "p3-parallel": {
+      "pairs": 100,
+      "both_finished": 100,
+      "same_path": 100,
+      "same_counts": 100,
+      "combined_ticks": 5172,
+      "saved_ticks": -3411
+    }
+  },
+  "transfer": {
+    "seeds": 64,
+    "games": 128,
+    "bootstrap_seed": 640,
+    "bootstrap_draws": 10000,
+    "d3_minus_d1_per_minute": {
+      "lines": {
+        "duration_weighted": {
+          "estimate": 15.7353,
+          "ci95": [
+            13.9849,
+            17.6477
+          ]
+        },
+        "equal_seed": {
+          "estimate": 17.7186,
+          "ci95": [
+            15.6353,
+            19.8388
+          ]
+        },
+        "equal_minus_weighted": {
+          "estimate": 1.9833,
+          "ci95": [
+            1.0222,
+            2.9321
+          ]
+        }
+      },
+      "produced": {
+        "duration_weighted": {
+          "estimate": -0.441,
+          "ci95": [
+            -2.235,
+            1.4107
+          ]
+        },
+        "equal_seed": {
+          "estimate": 0.8928,
+          "ci95": [
+            -1.4953,
+            3.0877
+          ]
+        },
+        "equal_minus_weighted": {
+          "estimate": 1.3337,
+          "ci95": [
+            0.1618,
+            2.2792
+          ]
+        }
+      },
+      "sent": {
+        "duration_weighted": {
+          "estimate": -0.6214,
+          "ci95": [
+            -2.5042,
+            1.3483
+          ]
+        },
+        "equal_seed": {
+          "estimate": 0.6651,
+          "ci95": [
+            -1.8728,
+            2.9656
+          ]
+        },
+        "equal_minus_weighted": {
+          "estimate": 1.2865,
+          "ci95": [
+            0.0573,
+            2.27
+          ]
+        }
+      }
+    }
+  }
+}

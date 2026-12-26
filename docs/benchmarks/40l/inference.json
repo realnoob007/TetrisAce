@@ -1,0 +1,260 @@
+{
+  "method": {
+    "scope": "Post hoc exploratory contrasts, A minus B, paired by bag seed.",
+    "time": "Exact two-sided sign test of faster versus slower among untied complete pairs.",
+    "iqm": "Mean of paired time differences after trimming floor(n/4) from each tail.",
+    "capped_s": 90.0,
+    "fault": "Exact two-sided McNemar test for at least one failed occupancy check per run.",
+    "adjustment": "Holm over the eight time and three fault tests only.",
+    "bootstrap": "Pointwise percentile intervals at 2.5% and 97.5%. Resample sorted seed pairs.",
+    "seed": 407,
+    "draws": 10000
+  },
+  "sha256": {
+    "depth.csv": "0013074af0ca2ba59b250008400fd70d47afcbf7aebec41a0d47baf1a5ddcbc6",
+    "scoring.csv": "16ac8987f97602056074a448facba9d2e8c21bd23cd1bc26f2e279a6dadc99d8",
+    "motion.csv": "4d4f6fbb743e27e6c7a739663ef7e32aa3fda1d929050434fa848733f5777d96",
+    "holdout.csv": "77db20045e7deccc16f090de75e32263020527490421ca0fef2eb6548f5101cc",
+    "stress.csv": "77e58072f01bc1cdef238c47297acc14012a8ba3036677b080c430e9f9a76abf"
+  },
+  "main": {
+    "d3-d1": {
+      "n": 99,
+      "faster": 80,
+      "tied": 0,
+      "slower": 19,
+      "iqm_s": -1.071895,
+      "iqm_ci95_s": [
+        -1.326144,
+        -0.80915
+      ],
+      "capped": {
+        "n": 100,
+        "faster": 81,
+        "tied": 0,
+        "slower": 19,
+        "iqm_s": -1.09,
+        "iqm_ci95_s": [
+          -1.35,
+          -0.832
+        ]
+      },
+      "p_raw": 4.394027829089421e-10,
+      "p_holm": 1.7576111316357684e-09
+    },
+    "sample14-sample7": {
+      "n": 100,
+      "faster": 9,
+      "tied": 80,
+      "slower": 11,
+      "iqm_s": 0.0,
+      "iqm_ci95_s": [
+        0.0,
+        0.0
+      ],
+      "capped": {
+        "n": 100,
+        "faster": 9,
+        "tied": 80,
+        "slower": 11,
+        "iqm_s": 0.0,
+        "iqm_ci95_s": [
+          0.0,
+          0.0
+        ]
+      },
+      "p_raw": 0.8238029479980469,
+      "p_holm": 1.0
+    },
+    "net-ols": {
+      "n": 100,
+      "faster": 53,
+      "tied": 1,
+      "slower": 46,
+      "iqm_s": -0.051333,
+      "iqm_ci95_s": [
+        -0.164,
+        0.059333
+      ],
+      "capped": {
+        "n": 100,
+        "faster": 53,
+        "tied": 1,
+        "slower": 46,
+        "iqm_s": -0.051333,
+        "iqm_ci95_s": [
+          -0.164,
+          0.059333
+        ]
+      },
+      "p_raw": 0.546713483598813,
+      "p_holm": 1.0
+    },
+    "parallel-d3": {
+      "n": 100,
+      "faster": 100,
+      "tied": 0,
+      "slower": 0,
+      "iqm_s": -1.794667,
+      "iqm_ci95_s": [
+        -1.832667,
+        -1.753983
+      ],
+      "capped": {
+        "n": 100,
+        "faster": 100,
+        "tied": 0,
+        "slower": 0,
+        "iqm_s": -1.794667,
+        "iqm_ci95_s": [
+          -1.832667,
+          -1.753983
+        ]
+      },
+      "p_raw": 1.5777218104420236e-30,
+      "p_holm": 1.735493991486226e-29
+    },
+    "batch-parallel": {
+      "n": 100,
+      "faster": 100,
+      "tied": 0,
+      "slower": 0,
+      "iqm_s": -1.710667,
+      "iqm_ci95_s": [
+        -1.735333,
+        -1.682
+      ],
+      "capped": {
+        "n": 100,
+        "faster": 100,
+        "tied": 0,
+        "slower": 0,
+        "iqm_s": -1.710667,
+        "iqm_ci95_s": [
+          -1.735333,
+          -1.682
+        ]
+      },
+      "p_raw": 1.5777218104420236e-30,
+      "p_holm": 1.735493991486226e-29
+    },
+    "noisy-batch-noisy-parallel": {
+      "n": 100,
+      "a_only": 94,
+      "b_only": 0,
+      "both": 0,
+      "neither": 6,
+      "risk_diff_pp": 94.0,
+      "risk_ci95_pp": [
+        89.0,
+        98.0
+      ],
+      "p_raw": 1.0097419586828951e-28,
+      "p_holm": 7.068193710780266e-28
+    }
+  },
+  "holdout": {
+    "d3-d1": {
+      "n": 100,
+      "faster": 88,
+      "tied": 3,
+      "slower": 9,
+      "iqm_s": -0.980667,
+      "iqm_ci95_s": [
+        -1.235333,
+        -0.75265
+      ],
+      "capped": {
+        "n": 100,
+        "faster": 88,
+        "tied": 3,
+        "slower": 9,
+        "iqm_s": -0.980667,
+        "iqm_ci95_s": [
+          -1.235333,
+          -0.75265
+        ]
+      },
+      "p_raw": 2.0037912301249855e-17,
+      "p_holm": 1.0018956150624927e-16
+    },
+    "net-ols": {
+      "n": 100,
+      "faster": 53,
+      "tied": 2,
+      "slower": 45,
+      "iqm_s": -0.082,
+      "iqm_ci95_s": [
+        -0.225333,
+        0.041333
+      ],
+      "capped": {
+        "n": 100,
+        "faster": 53,
+        "tied": 2,
+        "slower": 45,
+        "iqm_s": -0.082,
+        "iqm_ci95_s": [
+          -0.225333,
+          0.041333
+        ]
+      },
+      "p_raw": 0.479692499567487,
+      "p_holm": 1.0
+    },
+    "parallel-d3": {
+      "n": 100,
+      "faster": 100,
+      "tied": 0,
+      "slower": 0,
+      "iqm_s": -1.8,
+      "iqm_ci95_s": [
+        -1.84,
+        -1.761333
+      ],
+      "capped": {
+        "n": 100,
+        "faster": 100,
+        "tied": 0,
+        "slower": 0,
+        "iqm_s": -1.8,
+        "iqm_ci95_s": [
+          -1.84,
+          -1.761333
+        ]
+      },
+      "p_raw": 1.5777218104420236e-30,
+      "p_holm": 1.735493991486226e-29
+    }
+  },
+  "stress": {
+    "p1-batch-p1-parallel": {
+      "n": 100,
+      "a_only": 57,
+      "b_only": 0,
+      "both": 0,
+      "neither": 43,
+      "risk_diff_pp": 57.0,
+      "risk_ci95_pp": [
+        47.0,
+        67.0
+      ],
+      "p_raw": 1.3877787807814457e-17,
+      "p_holm": 8.326672684688674e-17
+    },
+    "p3-batch-p3-parallel": {
+      "n": 100,
+      "a_only": 96,
+      "b_only": 0,
+      "both": 0,
+      "neither": 4,
+      "risk_diff_pp": 96.0,
+      "risk_ci95_pp": [
+        92.0,
+        99.0
+      ],
+      "p_raw": 2.524354896707238e-29,
+      "p_holm": 2.0194839173657902e-28
+    }
+  }
+}
