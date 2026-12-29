@@ -36,9 +36,17 @@ def check_flex_controls(page, url):
 
     requests = []
     player = {
-        "board": ["." * 10] * 20, "active": [], "ghost": [], "next": list("JITOS"),
-        "kind": "Z", "hold": None, "canHold": True, "pieces": 3, "lines": 0,
-        "pending": 0, "attack": 0,
+        "board": ["." * 10] * 20,
+        "active": [],
+        "ghost": [],
+        "next": list("JITOS"),
+        "kind": "Z",
+        "hold": None,
+        "canHold": True,
+        "pieces": 3,
+        "lines": 0,
+        "pending": 0,
+        "attack": 0,
     }
 
     def route(ws):
@@ -46,10 +54,18 @@ def check_flex_controls(page, url):
             command = json.loads(raw)
             requests.append(command)
             if command["type"] == "start":
-                ws.send(json.dumps({
-                    "type": "state", "tick": 30, "players": [player, player],
-                    "status": "playing", "pps": command["pps"], "paused": False,
-                }))
+                ws.send(
+                    json.dumps(
+                        {
+                            "type": "state",
+                            "tick": 30,
+                            "players": [player, player],
+                            "status": "playing",
+                            "pps": command["pps"],
+                            "paused": False,
+                        }
+                    )
+                )
             elif command["type"] == "speed":
                 ws.close()
 
