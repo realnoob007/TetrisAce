@@ -6,13 +6,14 @@
 
 ## Browser demo
 
-[Watch a 40L run](https://realnoob007.github.io/TetrisAce/) or [play against the AI](https://realnoob007.github.io/TetrisAce/?mode=duel). The Python simulator and NumPy controller run in a browser worker. The site serves its own runtime and needs no account, GPU, game client or backend.
+[Watch a 40L run](https://realnoob007.github.io/TetrisAce/), [play a local duel](https://realnoob007.github.io/TetrisAce/?mode=duel) or [challenge Flex online](https://realnoob007.github.io/TetrisAce/?mode=duel&level=flex). The sprint and local duel run in a browser worker. They need no account, GPU or game server.
 
 - **40L sprint** starts on seed 620000. Choose a new seed, change the viewing speed or restart to compare the same stream. The clock advances in simulation ticks. Slow devices may take longer in wall time.
 - **Play vs AI** puts you on the left. Both players draw from identical seven-bag streams. Easy considers one piece and waits 18 ticks between drops. Normal considers three pieces and waits seven ticks. Expert uses the three-piece policy at full speed. A surviving player wins on top-out. Two survivors after 120 seconds draw.
+- **Challenge Flex** connects to a separately hosted competitive opponent. Its target speed defaults to **3.0 pieces per second**. Adjust it between 1.0 and 5.0 during a match. AI PPS shows the average achieved over the match. Starting a duel sends game controls, the seed and the selected speed to a temporary server. The server returns both boards. Availability depends on the host, and the private opponent and its weights are excluded from the release.
 - Move with the arrow keys, rotate with Z and X, turn 180° with A, hold with C and hard drop with Space. Down soft drops. P pauses. Touch controls appear on small screens.
 
-The [controller](tetris_ai/browser_session.py) acts on RGB observations. The user interface reads the simulator separately to draw the boards. The neural network is an experimental comparison in the paper. The live agent uses linear scoring.
+The [local controller](tetris_ai/browser_session.py) acts on RGB observations and uses linear scoring. The user interface reads the simulator separately to draw the boards. The neural network is an experimental comparison in the paper. The online opponent is separate from the published 40L experiments.
 
 ## Local gameplay
 

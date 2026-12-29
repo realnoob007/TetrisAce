@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#10141c">
-  <meta name="description" content="Watch a TetrisAce 40-line sprint or play against the same Python planner in your browser.">
+  <meta name="description" content="Watch a TetrisAce 40-line sprint, play against the AI and explore the planning research.">
   <title>TetrisAce · Play the planner</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath fill='%2369ead3' d='M0 0h30v9H0zM10 10h10v10H10z'/%3E%3Cpath fill='%236a91ff' d='M0 10h9v11h11v9H0z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
@@ -15,6 +15,7 @@
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-sprint" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></symbol>
     <symbol id="i-duel" viewBox="0 0 24 24"><path d="M7 6h10q4 0 5 11 0 5-6-1H8q-6 6-6 1Q3 6 7 6Z"/><path d="M8 9v4m-2-2h4m5 1h.2m2-2h.2"/></symbol>
+    <symbol id="i-flex" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7Z"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h8l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Zm9-2v6h6M9 12h7m-7 4h5"/></symbol>
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
@@ -27,6 +28,7 @@
     <nav aria-label="Game mode">
       <button id="sprint" aria-pressed="true"><svg><use href="#i-sprint"/></svg>40L sprint</button>
       <button id="duel" aria-pressed="false"><svg><use href="#i-duel"/></svg>Play vs AI</button>
+      <button id="flex" aria-pressed="false" hidden><svg><use href="#i-flex"/></svg>Challenge Flex</button>
     </nav>
     <div class="links">
       <a href="paper.pdf" target="_blank" rel="noopener"><svg><use href="#i-book"/></svg>Research</a>
@@ -36,7 +38,8 @@
   <main>
     <section id="stage" aria-label="Arena">
       <div class="status" role="status" id="status">Loading engine</div>
-      <canvas id="game" width="720" height="650" aria-label="Live local board, active piece and next queue"></canvas>
+      <button id="stop" hidden>End duel</button>
+      <canvas id="game" width="720" height="650" aria-label="Game board, active piece and next queue"></canvas>
       <div id="toast" hidden></div>
     </section>
     <div class="touch" hidden id="touch" aria-label="Touch controls">
@@ -58,7 +61,7 @@
         <div class="row" id="option">
           <label for="speed">Playback</label>
           <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
-          <label for="level" hidden>AI level</label>
+          <label for="level" hidden>Opponent</label>
           <select id="level" hidden><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="expert">Expert</option></select>
         </div>
         <div class="row">
@@ -66,6 +69,10 @@
           <div class="seedbox"><input id="seed" inputmode="numeric" value="620000" maxlength="10" pattern="[0-9]{1,10}" autocomplete="off" required>
             <button id="shuffle" aria-label="New random seed" title="New random seed"><svg><use href="#i-shuffle"/></svg></button></div>
         </div>
+      </div>
+      <div id="pace" hidden>
+        <label for="pps">AI speed <output id="ppsValue" for="pps">3.0 PPS</output></label>
+        <input type="range" id="pps" min="1" max="5" step="0.1" value="3.0" aria-describedby="ppsValue">
       </div>
       <div class="buttons">
         <button id="action" disabled><svg><use href="#i-play"/></svg><span>Loading…</span></button>
@@ -77,6 +84,7 @@
         <div><kbd>↓</kbd> Soft drop</div><div><kbd>Space</kbd> Hard drop</div>
         <div><kbd>C</kbd> Hold</div><div><kbd>A</kbd> Half turn</div>
       </div>
+      <div id="padHint" hidden>Gamepad · D-pad to move and drop, A/B to rotate, Y for a half turn, LB to hold, Start to pause.</div>
     </section>
   </main>
   <section id="research">
@@ -98,7 +106,7 @@
   <section id="developers">
     <div>
       <h2>Run your own experiment</h2>
-      <p>The planner reads pixels, ranks landings and sends key presses. Try another seed above or run the Python simulator locally to change the policy.</p>
+      <p>The local planner reads pixels, ranks landings and sends key presses. Try another seed above or run the Python simulator locally to change the policy.</p>
       <div class="resources">
         <a href="https://github.com/realnoob007/TetrisAce#host-your-own-copy">Deployment guide ↗</a>
         <a href="#top">Back to the board ↑</a>

@@ -12,6 +12,10 @@ const patterns = {
   S:[".SS","SS."], T:[".T.","TTT"], Z:["ZZ.",".ZZ"]
 };
 const defaults = {sprint:620000, duel:640016};
+const FLEX_URL = "https://raw.githubusercontent.com/realnoob007/TetrisAce/live/endpoint.json";
+const localHost = ["localhost","127.0.0.1"].includes(location.hostname);
+const hasFlex = location.origin === "https://realnoob007.github.io" ||
+  (localHost && new URLSearchParams(location.search).get("flexDev")==="1");
 const keys = {
   ArrowLeft:1, ArrowRight:2, ArrowDown:4, ArrowUp:8,
   KeyX:8, KeyZ:16, Space:32, KeyC:64, ShiftLeft:64, KeyA:128
@@ -23,8 +27,11 @@ const results = {
 
 let mode = "sprint", phase = "loading", worker, state, id = 0, busy = false;
 let width, height, lastTime = 0, credit = 0, taps = 0;
+let connection, localLevel = "normal";
 const held = new Map();
 const solo = () => mode === "sprint";
+const flex = () => mode === "flex";
+const seedMode = () => solo() ? "sprint" : "duel";
 
 function box(x,y,w,h,r,fill,stroke) {
   ctx.beginPath();
@@ -101,18 +108,18 @@ function well(p,x,y,s,seat) {
     box(-side-2.15*s,1.6*s,4.3*s,3.2*s,8,"#0f1623","#303e53");
     if(p) preview(p.kind,-side,3.2*s,ps);
   } else {
-    const name = human ? "You" : "AI";
-    label(name+"  ·  "+(p?.lines ?? 0)+" lines",w/2,-11,size,human?"#65eed1":"#bfd0ff");
+    const name = human ? "You" : flex() ? "Flex" : "AI";
+    label(name+"  ·  "+(p?.lines ?? 0)+" lines",w/2,-11,size,human?"#65eed1":flex()?"#ffb677":"#bfd0ff");
     const cx = human ? -2.45*s : w+2.45*s;
     const ps = Math.max(6,.68*s);
     label("Next",cx,size,size);
-    p?.next.forEach((k,i) => preview(k,cx,(3.2+i*2.5)*s,ps));
-    if(human) {
-      label("Hold",cx,11*s,size);
-      ctx.globalAlpha = p?.canHold ? 1 : .5;
-      if(p?.hold) preview(p.hold,cx,12.8*s,ps);
-      else label("–",cx,13*s,size);
-    }
+    p?.next.slice(0,5).forEach((k,i) => preview(k,cx,(3.2+i*2.5)*s,ps));
+    const holdY = (flex()?16:11)*s;
+    label("Hold",cx,holdY,size);
+    ctx.globalAlpha = p?.canHold ? 1 : .5;
+    if(p?.hold) preview(p.hold,cx,holdY+1.8*s,ps);
+    else label("–",cx,holdY+2*s,size);
+    ctx.globalAlpha = 1;
     label("Attack  "+(p?.attack ?? 0),w/2,h+22,size);
   }
   ctx.restore();
@@ -154,6 +161,7 @@ function stats() {
   $("progress").firstElementChild.style.width = Math.min(100,2.5*lines)+"%";
   $("progress").setAttribute("aria-valuenow",Math.min(lines,40));
   const values = [lines,pieces,time?(pieces/time).toFixed(2):"0.00"];
+  if(flex()) values.push(time?(state.players[1].pieces/time).toFixed(2):"0.00");
   $("stats").querySelectorAll("b").forEach((el,i) => {
     el.firstChild.data = String(values[i]);
   });
@@ -164,29 +172,111 @@ function clearKeys() {
   taps = 0;
 }
 
+// Flex owns the simulation clock. Only the game controls and match settings go upstream.
+function disconnect() {
+  const current = connection;
+  connection = null;
+  if (!current) return;
+  clearTimeout(current.timer);
+  current.abort.abort();
+  current.socket?.close();
+}
+
+function send(message) {
+  const ws = connection?.socket;
+  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+}
+
+function failDuel(message) {
+  disconnect();
+  change("error");
+  $("hint").textContent = message+" Retry or choose Play vs AI for a local game.";
+}
+
+async function connect() {
+  change("connecting");
+  const current = connection = {abort:new AbortController()};
+  const fail = () => {
+    if (connection === current) failDuel("Flex is offline or the connection was lost.");
+  };
+  current.watch = (delay=8000) => {
+    clearTimeout(current.timer);
+    current.timer = setTimeout(fail,delay);
+  };
+  current.watch(10000);
+  try {
+    let url = "ws://127.0.0.1:17832/duel";
+    if (!localHost) {
+      const response = await fetch(FLEX_URL+"?t="+Math.floor(Date.now()/1000),{
+        signal:current.abort.signal, cache:"no-store", credentials:"omit", referrerPolicy:"no-referrer"
+      });
+      if (!response.ok) return fail();
+      url = (await response.json()).url;
+      if (typeof url !== "string" || !/^wss:\/\/[a-z0-9-]+\.trycloudflare\.com\/duel$/.test(url)) return fail();
+    }
+    if (connection !== current) return;
+    const ws = current.socket = new WebSocket(url);
+    ws.onopen = () => {
+      if (connection === current) send({type:"start",seed:defaults.duel,pps:$("pps").valueAsNumber});
+    };
+    ws.onerror = ws.onclose = fail;
+    ws.onmessage = event => {
+      if (connection !== current) return;
+      try {
+        const frame = JSON.parse(event.data);
+        if (frame.type === "error") return failDuel(frame.message || "Flex is unavailable.");
+        if (frame.type !== "state" || frame.players?.length !== 2 ||
+            !["playing","win","loss","draw"].includes(frame.status)) return fail();
+        state = frame;
+        clearTimeout(current.timer);
+        if (state.status !== "playing") {
+          disconnect();
+          change("finished");
+        } else {
+          if (phase === "connecting") change(state.paused?"paused":"running");
+          if (phase === "running") current.watch();
+        }
+        stats();
+        draw();
+      } catch {
+        fail();
+      }
+    };
+  } catch {
+    fail();
+  }
+}
+
 function change(next) {
   phase = next;
   clearKeys();
   const live = phase === "running";
   const error = phase === "error";
   const wait = phase === "loading" || phase === "resetting";
+  const connecting = phase === "connecting";
   const over = phase === "finished";
   const done = over && results[state.status];
   $("stage").classList.toggle("live",live);
   $("status").textContent = done || ({
-    running:solo()?"AI running":"In play",loading:"Loading engine",error:"Could not load",
-    paused:"Paused",ready:"Ready",resetting:"Preparing"
+    running:solo()?"AI running":"In play",loading:"Loading engine",error:flex()?"Disconnected":"Could not load",
+    paused:"Paused",ready:"Ready",resetting:"Preparing",connecting:"Connecting"
   })[phase];
   $("toast").hidden = !over && phase !== "paused";
   $("toast").textContent = done || "Paused";
   $("action").querySelector("use").setAttribute("href",live?"#i-pause":"#i-play");
   $("action").querySelector("span").textContent =
-    live?"Pause":error?"Retry":wait?"Loading…":over?"Run again":phase==="paused"?"Resume":solo()?"Start sprint":"Start duel";
-  $("action").disabled = wait;
-  for (const name of ["reset","seed","shuffle","level","sprint","duel"]) $(name).disabled = wait||error;
+    live?"Pause":error?"Retry":connecting?"Connecting…":wait?"Loading…":over?"Run again":phase==="paused"?"Resume":solo()?"Start sprint":"Start duel";
+  $("action").disabled = wait || connecting;
+  $("stop").hidden = !flex() || !(live || connecting || phase==="paused");
+  $("reset").hidden = flex() && (connecting || error || phase==="ready");
+  $("pps").disabled = connecting;
+  for (const name of ["reset","seed","shuffle"]) $(name).disabled = connecting || wait || (error&&!flex());
+  $("level").disabled = wait || (error&&!flex());
+  for (const name of ["sprint","duel"]) $(name).disabled = wait || (error&&!flex());
   $("hint").textContent = error ? "The engine could not start. Check your connection and retry." :
     phase==="loading" ? "Loading Python and NumPy on this device…" :
     solo() ? "Time follows the 30 Hz simulation. Change the seed to try a new piece sequence." :
+    flex() ? "Your controls, seed and AI speed go to the Flex server. It streams both boards back." :
     "Play on the left. Clear lines to send garbage. Press P to pause.";
   if(live) {
     credit = 0;
@@ -195,10 +285,16 @@ function change(next) {
 }
 
 function reset(start=false) {
+  disconnect();
   clearKeys();
   state = null;
   draw();
   stats();
+  if (flex()) {
+    if (start) connect();
+    else change("ready");
+    return;
+  }
   change("resetting");
   busy = true;
   autoStart = start;
@@ -211,33 +307,52 @@ function updateTouch() {
 }
 touchLayout.addEventListener("change",updateTouch);
 
-function switchMode(name) {
+function switchMode(name,start=false) {
   mode = name;
   document.body.classList.toggle("duel",!solo());
-  $("duel").setAttribute("aria-pressed",String(!solo()));
-  $("sprint").setAttribute("aria-pressed",String(solo()));
-  $("title").textContent = solo()?"40-line sprint":"Play vs AI";
+  document.body.classList.toggle("flex",flex());
+  for (const tab of ["sprint","duel","flex"]) $(tab).setAttribute("aria-pressed",String(tab===name));
+  $("level").value = flex()?"flex":localLevel;
+  $("title").textContent = solo()?"40-line sprint":flex()?"Challenge Flex":"Play vs AI";
   $("caption").textContent = solo()?"Watch the AI place each piece using the current shape and two previews.":
+    flex()?"Play on the left and adjust the AI’s speed at any time. Flex is available when its host is online.":
     "Same piece sequence. Stay alive longer than the AI to win.";
-  $("seed").value = defaults[mode];
+  $("seed").value = defaults[seedMode()];
   $("seed").setCustomValidity("");
   $("keys").hidden = solo();
+  $("padHint").hidden = true;
   updateTouch();
   $("progress").hidden = !solo();
   for(const el of $("option").children) el.hidden = (el.htmlFor || el.id)===(solo()?"level":"speed");
-  $("stats").innerHTML = (solo()?["Lines","Pieces","PPS"]:["Your lines","Pieces","Your PPS"])
+  $("pace").hidden = !flex();
+  const labels = solo()?["Lines","Pieces","PPS"]:["Your lines","Pieces","Your PPS"];
+  if(flex()) labels.push("AI PPS");
+  $("stats").innerHTML = labels
     .map((k,i)=>"<div>"+k+"<b>0"+(solo()&&!i?"<span> / 40</span>":"")+"</b></div>").join("");
-  stats();
-  if (worker) reset();
+  if (flex()) {
+    $("stats").lastElementChild.lastElementChild.id = "aiPps";
+    $("aiPps").title = "Average pieces per second since the start of this duel";
+    worker?.terminate();
+    worker = null;
+  }
+  if (!flex() && !worker) {
+    disconnect();
+    state = null;
+    stats();
+    draw();
+    autoStart = start;
+    boot();
+  } else reset(start);
 }
 
-let autoStart = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let autoStart = false;
 function boot() {
   change("loading");
   worker?.terminate();
-  worker = new Worker("worker.js");
-  worker.onerror = () => change("error");
+  const source = worker = new Worker("worker.js");
+  worker.onerror = () => { if (worker === source) change("error"); };
   worker.onmessage = ({data}) => {
+    if (worker !== source) return;
     if (data.type === "error") { change("error"); return; }
     if (data.type === "ready") { reset(autoStart); return; }
     if (data.id !== id) return;
@@ -251,7 +366,8 @@ function boot() {
 }
 
 function step(now) {
-  if(phase==="running") {
+  if(!solo()) gamepad();
+  if(!flex() && phase==="running") {
     const scale = solo()?Number($("speed").value):1;
     // Bound render backlog. A slow device stretches wall time, never skips input ticks.
     credit = Math.min(3,credit + Math.max(0,now-lastTime)*.03*scale);
@@ -259,8 +375,7 @@ function step(now) {
     if (!busy && credit >= 1) {
       credit -= 1;
       busy = true;
-      let mask = taps;
-      for (const k of held.values()) mask |= k;
+      const mask = taps | heldMask();
       taps = 0;
       worker.postMessage({id,keys:mask});
     }
@@ -269,6 +384,15 @@ function step(now) {
 }
 
 function toggle() {
+  if (flex()) {
+    if (phase==="running") pause();
+    else if (phase==="paused") {
+      send({type:"pause",paused:false});
+      connection.watch();
+      change("running");
+    } else if (phase!=="connecting") reset(true);
+    return;
+  }
   if(phase==="running") change("paused");
   else if(phase==="ready" || phase==="paused") change("running");
   else if(phase==="finished") reset(true);
@@ -276,6 +400,12 @@ function toggle() {
 }
 
 function pause() {
+  if(flex() && phase==="connecting") return reset();
+  if(flex() && phase==="running") {
+    if (held.size) send({type:"keys",mask:0});
+    send({type:"pause",paused:true});
+    clearTimeout(connection.timer);
+  }
   if(phase==="running") change("paused");
   if(phase==="resetting" || phase==="loading") autoStart = false;
   clearKeys();
@@ -283,30 +413,86 @@ function pause() {
 
 $("action").onclick = toggle;
 $("reset").onclick = () => reset(true);
+$("stop").onclick = () => reset();
 $("sprint").onclick = () => { if (!solo()) switchMode("sprint"); };
-$("duel").onclick = () => { if (solo()) switchMode("duel"); };
-$("level").onchange = () => reset();
+$("duel").onclick = () => { if (mode!=="duel") switchMode("duel"); };
+if (hasFlex) {
+  $("flex").hidden = false;
+  $("flex").onclick = () => { if (!flex()) switchMode("flex"); };
+  $("level").add(new Option("Flex (online)","flex"));
+}
+$("level").onchange = () => {
+  if ($("level").value==="flex") switchMode("flex");
+  else {
+    localLevel = $("level").value;
+    switchMode("duel");
+  }
+};
+$("pps").oninput = () => {
+  const pps = $("pps").valueAsNumber;
+  $("ppsValue").value = pps.toFixed(1)+" PPS";
+  if (flex()) send({type:"speed",pps});
+};
+$("pps").onpointerup = () => $("pps").blur();
 $("seed").onfocus = pause;
 $("seed").oninput = () => $("seed").setCustomValidity("");
 $("seed").onchange = () => {
   const seed = $("seed").value;
   if (!/^\d+$/.test(seed) || Number(seed)>4294967295) {
-    $("seed").value = defaults[mode];
+    $("seed").value = defaults[seedMode()];
     $("seed").setCustomValidity("Enter an integer from 0 to 4294967295.");
     $("seed").reportValidity();
     return;
   }
-  defaults[mode] = Number(seed);
+  defaults[seedMode()] = Number(seed);
   reset();
 };
 $("seed").onkeydown = e => { if(e.code==="Enter") $("seed").blur(); };
 $("shuffle").onclick = () => {
-  $("seed").value = defaults[mode] = crypto.getRandomValues(new Uint32Array(1))[0]%1000000;
+  $("seed").value = defaults[seedMode()] = crypto.getRandomValues(new Uint32Array(1))[0]%1000000;
   $("seed").setCustomValidity("");
   reset();
 };
 window.addEventListener("blur",pause);
+window.addEventListener("pagehide",()=>{ if(connection) reset(); });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) pause(); });
+
+function heldMask() {
+  let mask = 0;
+  for (const key of held.values()) mask |= key;
+  return mask;
+}
+
+function control(source,bits) {
+  if (phase!=="running" || (held.get(source)||0)===bits) return;
+  const before = heldMask();
+  if (bits) held.set(source,bits);
+  else held.delete(source);
+  const mask = heldMask();
+  if (!flex()) taps |= mask & ~before;
+  else if (before!==mask) send({type:"keys",mask});
+}
+
+let padStart = false, padSupported = typeof navigator.getGamepads === "function";
+function gamepad() {
+  if (!padSupported || !document.hasFocus()) return;
+  let pad;
+  try {
+    pad = [...navigator.getGamepads()].find(p=>p?.mapping==="standard");
+  } catch {
+    padSupported = false;
+    return;
+  }
+  if ($("padHint").hidden !== !pad) $("padHint").hidden = !pad;
+  const down = index => pad?.buttons[index]?.pressed;
+  const start = Boolean(down(9));
+  if (start && !padStart && !document.activeElement.matches("input,select")) toggle();
+  padStart = start;
+  const bits = (down(14)?1:0) | (down(15)?2:0) | (down(13)?4:0) | (down(0)?8:0) |
+    (down(1)?16:0) | (down(12)||down(2)?32:0) | (down(4)?64:0) | (down(3)?128:0);
+  control("gamepad",bits);
+}
+
 document.addEventListener("keydown",event => {
   if(event.altKey||event.ctrlKey||event.metaKey||event.target.matches("input,select")) return;
   if(event.code==="KeyP"||event.code==="Escape") {
@@ -315,28 +501,26 @@ document.addEventListener("keydown",event => {
   }
   if(solo() || phase!=="running" || !keys[event.code]) return;
   event.preventDefault();
-  if(!event.repeat) {
-    taps |= keys[event.code];
-    held.set(event.code,keys[event.code]);
-  }
+  if(!event.repeat) control(event.code,keys[event.code]);
 });
-document.addEventListener("keyup",event => held.delete(event.code));
+document.addEventListener("keyup",event => control(event.code,0));
 for(const button of $("touch").children) {
   button.onpointerdown = event => {
     if(phase!=="running") return;
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
-    const mask = Number(button.dataset.key);
-    held.set(event.pointerId,mask);
-    taps |= mask;
+    control(event.pointerId,Number(button.dataset.key));
   };
-  button.onlostpointercapture = event => held.delete(event.pointerId);
+  button.onlostpointercapture = event => control(event.pointerId,0);
   button.oncontextmenu = event => event.preventDefault();
 }
 
-switchMode(new URLSearchParams(location.search).get("mode")==="duel"?"duel":"sprint");
-if (!solo() || location.hash === "#research") autoStart = false;
-boot();
+const params = new URLSearchParams(location.search);
+if (params.get("mode")==="duel") {
+  switchMode(hasFlex && params.get("level")==="flex"?"flex":"duel");
+} else {
+  switchMode("sprint",location.hash!=="#research" && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
 requestAnimationFrame(step);
 
 document.querySelectorAll('a[href="paper.pdf"]').forEach(link => link.addEventListener("click",pause));

@@ -21,12 +21,16 @@ nav { background: #0a0e15; border: 1px solid var(--edge); padding: 4px; border-r
 nav button { min-width: 138px; padding: 8px 16px; border-color: transparent; color: var(--muted); background: transparent; font-size: 15px }
 nav button[aria-pressed=true] { color: #fff; background: #232d3d; border-color: #38455b }
 nav button[aria-pressed=true] svg { color: var(--aqua) }
+#flex { color: #ffbf87; background: #302620; border-color: #5e4533 }
+#flex svg { color: inherit; fill: currentColor }
+#flex:hover, #flex[aria-pressed=true] { color: #2e1a0c; background: #ffb677; border-color: #ffb677 }
 main { display: grid; grid-template-columns: minmax(0,1.85fr) minmax(325px,1fr); gap: min(5.6vw,76px); align-items: center; min-height: calc(100svh - 138px); padding: clamp(22px,4vh,48px) 0 }
 #stage { position: relative; background: radial-gradient(ellipse at center,#19263877,#12192533 64%,#121925), radial-gradient(#38496388 1px, transparent 1px) 50% 50% / 16px 16px, #121925; height: clamp(536px,calc(100svh - 235px),775px); border: 1px solid #2d394b; border-radius: 20px; overflow: hidden }
 canvas { width: 100%; height: 100%; display: block }
 .status { position: absolute; top: 18px; left: 21px; display: flex; align-items: center; gap: 9px; font-size: 13px; color: #c6d3e7; font-weight: 600 }
 .status:before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffb677; box-shadow: 0 0 0 4px #ffb67714 }
 .live .status:before { background: var(--aqua); box-shadow: 0 0 0 4px #65eed117 }
+#stop { position: absolute; top: 9px; right: 12px; font-size: 13px; color: #d3dced; padding: 6px 12px }
 #toast { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); padding: 14px 26px; border-radius: 11px; background: #101622ef; border: 1px solid #50607a; box-shadow: 0 8px 30px #0006; font-size: clamp(17px,2.4vw,28px); font-weight: 700; white-space: nowrap }
 .console { min-width: 0; padding-right: min(1.3vw,22px) }
 h1 { margin: 0; letter-spacing: -.048em; font-size: clamp(30px,3.6vw,46px); line-height: 1.15; font-weight: 700 }
@@ -40,6 +44,13 @@ p { margin: 11px 0 0; color: #b4bfd2; max-width: 36ch }
 .stats b { display: block; font: 600 25px/1.25 var(--mono); letter-spacing: -.045em; color: #f1f6ff; margin-top: 3px }
 .stats span { font-size: 16px; color: var(--muted); font-weight: 400 }
 body.duel .stats { border-top: 1px solid var(--edge); margin-top: 12px; padding-top: 12px }
+body.flex .stats { grid-template-columns: repeat(4,1fr); white-space: nowrap }
+#aiPps, #ppsValue { color: #ffb677 }
+#pace { margin-top: 16px; color: #bdc9dd; font-size: 14px }
+#pace label { display: flex; align-items: center; justify-content: space-between }
+#ppsValue { font: 600 17px var(--mono) }
+#pps { display: block; height: 28px; margin: 0; padding: 0; accent-color: #ffb677; cursor: pointer; touch-action: pan-y }
+#padHint { margin-top: 10px; font-size: 14px; color: var(--muted) }
 .settings { display: flex; gap: 18px; border-top: 1px solid var(--edge); padding-top: 20px; font-size: 14px }
 .row { flex: 1; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; color: #bdc9dd }
 select, input { font-size: 16px; color: #f2f6ff; padding: 0 11px; height: 44px; width: 100%; min-width: 0 }
@@ -62,7 +73,16 @@ footer span { padding: 0 4px }
 .touch button { flex: 1; padding: 8px 3px; height: 46px; background: #26334a; font-size: 16px; touch-action: none }
 .touch button:last-child { background: #3857b1 }
 @media (min-width: 821px) and (pointer: coarse) { .touch { grid-row: 2; grid-column: 1 / 3 } }
-@media (max-width: 980px) { .links { gap: 14px } main { gap: 3vw } .console { padding: 0 } }
+@media (min-width: 821px) and (max-height: 820px) {
+  body.flex .metrics { margin: 13px 0 }
+  body.flex #clock { font-size: 46px }
+  body.flex .settings { padding-top: 12px }
+  body.flex #pace, body.flex .buttons, body.flex .note { margin-top: 9px }
+}
+@media (max-width: 980px) {
+  .links { gap: 14px } main { gap: 3vw } .console { padding: 0 }
+  nav button { min-width: 0; padding-inline: 10px; font-size: 14px }
+}
 @media (max-width: 820px) {
   body { max-width: 620px; padding: 0 14px }
   header { height: auto; padding: 15px 0 12px; gap: 15px; grid-template-columns: auto auto; border-bottom: none }
@@ -71,9 +91,16 @@ footer span { padding: 0 4px }
   .links { font-size: 13px; gap: 13px } .links a { gap: 5px } .links svg { width: 16px }
   main { display: flex; flex-direction: column; align-items: stretch; padding: 0 0 18px; gap: 12px; min-height: 0 }
   #stage { height: min(51svh,520px); min-height: 314px; border-radius: 14px }
+  body.flex #stage { height: min(46svh,94vw,480px) }
   .status { font-size: 11px; top: 8px; left: 12px }
+  #stop { top: 4px; right: 6px; padding: 4px 10px; font-size: 12px }
   .console { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 11px }
-  .intro, .note, .settings, .keys { grid-column: 1 / -1 }
+  .intro, .note, .settings, .keys, #pace, #padHint { grid-column: 1 / -1 }
+  #pace { grid-row: 2; margin-top: 0 }
+  body.flex .note { grid-row: 3; font-size: 13px }
+  body.flex .intro { grid-row: 5 }
+  #padHint { margin: 0 }
+  body.flex .stats { gap: 4px }
   .metrics, .buttons, .note { margin: 0 } .metrics { grid-row: 1 } .buttons { grid-column: 2; grid-row: 1 }
   .intro { grid-row: 4 } .intro h1 { font-size: 25px } .intro p { font-size: 14px; margin-top: 3px; max-width: none }
   #clock { font-size: clamp(24px,7.7vw,40px) } #progress { height: 4px; margin: 6px 0 }
@@ -84,6 +111,16 @@ footer span { padding: 0 4px }
   .note { min-height: 0 } .keys { margin-top: 0 } footer { min-height: 48px; font-size: 11px } footer div:first-child { font-size: 0 } footer div:first-child:after { content: "TetrisAce"; font-size: 12px }
 }
 @media (max-width: 425px) { .buttons #action svg { display: none } .touch button { font-size: 14px } }
+@media (max-width: 450px) {
+  nav:has(#flex:not([hidden])) button { font-size: 13px; gap: 3px }
+  nav:has(#flex:not([hidden])) svg { display: none }
+  #flex { flex: 1.25 }
+}
+@media (max-width: 385px) {
+  body.flex .stats { font-size: 10px }
+  body.flex .stats b { font-size: 14px }
+  body.flex .buttons button { padding-inline: 7px }
+}
 @media (max-width: 359px) { .links svg { display:none } #reset { width: 34px } .stats { gap: 4px } .stats b { font-size: 14px } }
 
 #research, #developers { display: grid; grid-template-columns: 1fr 1.45fr; gap: 6vw; padding: clamp(32px,6vw,78px) 0; border-top: 1px solid var(--edge); align-items: center }
