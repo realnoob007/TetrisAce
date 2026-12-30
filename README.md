@@ -2,7 +2,7 @@
 
 **How fast can an agent clear 40 lines with visual observations and keyboard controls?** TetrisAce combines visual tracking, beam search and learned placement scores. The experiments isolate how much time an agent saves by choosing better landings and by executing the same moves more efficiently.
 
-[**Play TetrisAce**](https://realnoob007.github.io/TetrisAce/) · [Read the paper](docs/benchmarks/40l/40L-Study.pdf) · [Reproduce the experiments](docs/benchmarks/40l/README.md) · [Run locally](#check-the-results-locally) · [Explore the models](profiles/README.md)
+[**Play TetrisAce**](https://realnoob007.github.io/TetrisAce/) · [Offline duel SDK](#offline-duel-sdk) · [Read the paper](docs/benchmarks/40l/40L-Study.pdf) · [Reproduce the experiments](docs/benchmarks/40l/README.md) · [Run locally](#check-the-results-locally) · [Explore the models](profiles/README.md)
 
 ## Browser demo
 
@@ -10,10 +10,41 @@
 
 - **40L sprint** starts on seed 620000. Choose a new seed, change the viewing speed or restart to compare the same stream. The clock advances in simulation ticks. Slow devices may take longer in wall time.
 - **Play vs AI** puts you on the left. Both players draw from identical seven-bag streams. Easy considers one piece and waits 18 ticks between drops. Normal considers three pieces and waits seven ticks. Expert uses the three-piece policy at full speed. A surviving player wins on top-out. Two survivors after 120 seconds draw.
-- **Challenge Flex** connects to a separately hosted competitive opponent. Its target speed defaults to **3.0 pieces per second**. Adjust it between 1.0 and 5.0 during a match. AI PPS shows the average achieved over the match. Starting a duel sends game controls, the seed and the selected speed to a temporary server. The server returns both boards. Availability depends on the host, and the private opponent and its weights are excluded from the release.
+- **Challenge Flex** lets you play against a server-hosted AI in the project's own demo. Its target speed defaults to **3.0 pieces per second**. Adjust it between 1.0 and 5.0 during a match. AI PPS shows the average achieved over the match. Starting a duel sends game controls, the seed and the selected speed to a temporary server. The server returns both boards. Availability depends on the host. The browser never downloads the Flex engine or its weights.
 - Move with the arrow keys, rotate with Z and X, turn 180° with A, hold with C and hard drop with Space. Down soft drops. P pauses. Touch controls appear on small screens.
 
 The [local controller](tetris_ai/browser_session.py) acts on RGB observations and uses linear scoring. The user interface reads the simulator separately to draw the boards. The neural network is an experimental comparison in the paper. The online opponent is separate from the published 40L experiments.
+
+## Offline duel SDK
+
+[**Download the Windows x64 SDK**](https://github.com/realnoob007/TetrisAce/releases/download/sdk-v1.0.0/TetrisAce-SDK-1.0.0-win-x64.zip) · [Release notes and SHA-256](https://github.com/realnoob007/TetrisAce/releases/tag/sdk-v1.0.0)
+
+> [!WARNING]
+> **Offline use only. The SDK and its models must not be used in online matches.** This includes ranked, casual, tournament and private online games. Do not connect the SDK to an online game client or use it to automate moves, recommend placements or assist a player during a live online match.
+
+The SDK lets you play against two opponents, run reproducible AI duels or request a single placement from Python. Both agents plan up to seven placements ahead using the current piece, five visible previews and HOLD. They reconsider the plan at each spawn as the stack, combo, back-to-back chain and incoming garbage change. Future pieces beyond the visible queue are uncertain.
+
+| Opponent | What to look for |
+| --- | --- |
+| **Flex 132** (`flex132`, default) | Considers alternative ways to build the opening and follow up after the same first placement. Watch how it preserves room for another scoring sequence while deciding when to cancel incoming garbage. |
+| **Relay 126** (`relay126`) | Evaluates the board left after an attack. Watch how keeping a well or a spin setup affects the transition from one burst to the next. |
+
+The closed-source native engine runs locally on the CPU. It returns a piece, target cells and a sequence of key masks. The ZIP includes a Python interface, a playable desktop duel, a headless benchmark and a snapshot of the public Arena. It includes no standalone weight files or private engine source.
+
+### Try it locally
+
+Extract the ZIP and open PowerShell in the folder containing `quickstart.py`. Use 64-bit Python 3.12 on Windows. The first two commands require only the standard library. The duel and benchmark require NumPy, and the desktop window also uses Tkinter.
+
+```powershell
+python verify.py
+python quickstart.py
+python play.py --model flex132 --pps 3
+python benchmark.py --seed 640016 --pps 3 --seconds 60
+```
+
+Press **Enter** to play. Use **−** and **+** to adjust the target from 1.0 to 5.0 PPS. For an existing checkout, copy `ace_sdk/` and the example scripts next to `tetris_ai/`. The adapter picks up the public Arena automatically.
+
+In the example benchmark, both opponents placed **91 pieces in 910 ticks** (3.0 PPS each). Flex generated 76 attack rows and Relay generated 67 before cancellation. The match ended after 30.33 simulated seconds. This single seed checks reproducibility. It does not establish a win rate or predict performance against people. The public Arena and hosted demo use different scoring and garbage rules.
 
 ## Local gameplay
 
@@ -125,7 +156,9 @@ python tools/release.py
 
 ## License
 
-The [MIT License](LICENSE) covers the original software, published model weights and experimental data. You can use, modify and redistribute them commercially. Include the copyright and permission notice with copies or substantial portions.
+The [MIT License](LICENSE) covers the original software, model files and experimental data in this source tree. You can use, modify and redistribute them commercially. Include the copyright and permission notice with copies or substantial portions.
+
+The separately distributed **Offline Duel SDK** and its embedded Flex 132 and Relay 126 models have their own offline evaluation terms in `SDK-TERMS.txt` inside the ZIP. The public Arena included with the SDK retains its MIT license.
 
 The paper and demo recordings are outside this grant. See [scope and third-party notices](NOTICE.md) for details. If you use TetrisAce in research, please [cite the project](CITATION.cff).
 

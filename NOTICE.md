@@ -4,7 +4,9 @@ Copyright (c) 2026 realnoob007
 
 ## Scope
 
-The [MIT License](LICENSE) applies to TetrisAce's original software, including the website and build tools, and to the project's original model parameters and experimental data. This includes the checkpoints and profiles under `profiles/`, the fitted weights in `network.json` and `refits.json`, and the published benchmark tables and numerical results.
+The [MIT License](LICENSE) applies to TetrisAce's original software, model parameters and experimental data in this source tree. This includes the website and build tools, the checkpoints and profiles under `profiles/`, the fitted weights in `network.json` and `refits.json`, and the published benchmark tables and numerical results.
+
+The separately distributed Offline Duel SDK, including the closed-source engine and its embedded Flex 132 and Relay 126 models, is outside this grant. The SDK is for offline evaluation only and must not be used to play or assist in online matches. See `SDK-TERMS.txt` in the SDK archive. The bundled public Arena retains its MIT license.
 
 The paper (PDF, manuscript source and figures) and the GIF and MP4 recordings in `assets/demos/` are excluded from this grant. Their respective rights holders retain their rights. Third-party software and artwork remain subject to their own terms. No trademark rights are granted. TetrisAce is an independent research project with no implied affiliation or endorsement.
 
